@@ -15,8 +15,6 @@ public partial class NodeViewModel : ViewModelBase
     private Point _location;
     private int _rotationAngle;
 
-    [ObservableProperty]
-    private bool _isSelected;
 
     public NodeViewModel(NodeDefinition nodeDef)
     {
@@ -29,22 +27,13 @@ public partial class NodeViewModel : ViewModelBase
         FlipCommand = new RelayCommand(Flip);
         DeleteCommand = new RelayCommand(Delete);
     }
-
-    private void Delete()
-    {
-        throw new NotImplementedException();
-    }
-
-    private void Flip()
-    {
-        throw new NotImplementedException();
-    }
-
+    public event EventHandler? Rotated;
+    public ICommand RotateCommand { get; }
+    public ICommand FlipCommand { get; }
+    public ICommand DeleteCommand { get; }
+    public IDataTemplate DataTemplate { get; }
     public ConnectorViewModel LeftConnector { get; }
     public ConnectorViewModel RightConnector { get; }
-    public ICommand RotateCommand { get; }
-    public event EventHandler? Rotated;
-
     public virtual IEnumerable<ConnectorViewModel> Connectors
     {
         get
@@ -53,8 +42,6 @@ public partial class NodeViewModel : ViewModelBase
             yield return RightConnector;
         }
     }
-    public ICommand FlipCommand { get; }
-    public ICommand DeleteCommand { get; }
 
     public int RotationAngle
     {
@@ -62,20 +49,30 @@ public partial class NodeViewModel : ViewModelBase
         private set => SetProperty(ref _rotationAngle, value);
     }
 
-    private static bool CanRotate(object? parameter) =>
-        TryGetRotation(parameter, out _);
-
-    private void Rotate(object? parameter)
+    public Point Location
     {
-        if (!TryGetRotation(parameter, out int degrees))
+        get => _location;
+        set
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(parameter),
-                "Rotation must be exactly 90 or -90 degrees.");
-        }
+            var snapped = new Point(
+                Math.Round(value.X / Constants.GridSize) * Constants.GridSize,
+                Math.Round(value.Y / Constants.GridSize) * Constants.GridSize);
 
-        RotateBy(degrees);
-        Rotated?.Invoke(this, EventArgs.Empty);
+            SetProperty(ref _location, snapped);
+        }
+    }
+
+    [ObservableProperty]
+    private bool _isSelected;
+    partial void OnIsSelectedChanged(bool value)
+    {
+        SetConnectorOpacity(value ? 1 : 0);
+    }
+
+    protected virtual void SetConnectorOpacity(double opacity)
+    {
+        LeftConnector.Opacity = opacity;
+        RightConnector.Opacity = opacity;
     }
 
     protected virtual void RotateBy(int degrees)
@@ -96,7 +93,21 @@ public partial class NodeViewModel : ViewModelBase
         LeftConnector.ConnectorPosition = RotatePosition(LeftConnector.ConnectorPosition, degrees);
         RightConnector.ConnectorPosition = RotatePosition(RightConnector.ConnectorPosition, degrees);
     }
+    private static bool CanRotate(object? parameter) =>
+        TryGetRotation(parameter, out _);
 
+    private void Rotate(object? parameter)
+    {
+        if (!TryGetRotation(parameter, out int degrees))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(parameter),
+                "Rotation must be exactly 90 or -90 degrees.");
+        }
+
+        RotateBy(degrees);
+        Rotated?.Invoke(this, EventArgs.Empty);
+    }
     private static ConnectorPosition RotatePosition(ConnectorPosition position, int degrees) =>
         degrees switch
         {
@@ -139,29 +150,15 @@ public partial class NodeViewModel : ViewModelBase
         return false;
     }
 
-    partial void OnIsSelectedChanged(bool value)
+
+    private void Delete()
     {
-        SetConnectorOpacity(value ? 1 : 0);
+        throw new NotImplementedException();
     }
 
-    protected virtual void SetConnectorOpacity(double opacity)
+    private void Flip()
     {
-        LeftConnector.Opacity = opacity;
-        RightConnector.Opacity = opacity;
-    }
-
-    public IDataTemplate DataTemplate { get; }
-    public Point Location
-    {
-        get => _location;
-        set
-        {
-            var snapped = new Point(
-                Math.Round(value.X / Constants.GridSize) * Constants.GridSize,
-                Math.Round(value.Y / Constants.GridSize) * Constants.GridSize);
-
-            SetProperty(ref _location, snapped);
-        }
+        throw new NotImplementedException();
     }
 
 }

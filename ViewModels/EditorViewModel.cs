@@ -35,8 +35,34 @@ public class EditorViewModel : ViewModelBase
             ? new BinaryNodeViewModel(nodeDef)
             : new NodeViewModel(nodeDef);
         nvm.Location = point;
+        nvm.Rotated += OnNodeRotated;
 
         Nodes.Add(nvm);
+    }
+
+    private void OnNodeRotated(object? sender, System.EventArgs e)
+    {
+        if (sender is not NodeViewModel node)
+            throw new System.InvalidOperationException("The rotated node was not provided.");
+
+        var connectors = node.Connectors.ToHashSet();
+        var removedConnections = Connections
+            .Where(connection => connectors.Contains(connection.Source) ||
+                                 connectors.Contains(connection.Target))
+            .ToArray();
+
+        foreach (var connection in removedConnections)
+            Connections.Remove(connection);
+
+        var affectedConnectors = removedConnections
+            .SelectMany(connection => new[] { connection.Source, connection.Target })
+            .Distinct();
+
+        foreach (var connector in affectedConnectors)
+        {
+            connector.IsConnected = Connections.Any(connection =>
+                connection.Source == connector || connection.Target == connector);
+        }
     }
 
     public void Connect(ConnectorViewModel source, ConnectorViewModel target)

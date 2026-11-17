@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using CommunityToolkit.Mvvm.Input;
 using Nodify;
 using ProjectAttempt.Models;
 
@@ -11,6 +13,17 @@ public class BinaryNodeViewModel : NodeViewModel
     }
 
     public ConnectorViewModel SecondLeftConnnctor { get; }
+
+    public override IEnumerable<ConnectorViewModel> Connectors
+    {
+        get
+        {
+            foreach (ConnectorViewModel connector in base.Connectors)
+                yield return connector;
+
+            yield return SecondLeftConnnctor;
+        }
+    }
 
     protected override void SetConnectorOpacity(double opacity)
     {

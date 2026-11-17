@@ -50,7 +50,12 @@
       <nodify:NodifyEditor.DataTemplates>
         <DataTemplate DataType="{x:Type vm:BinaryNodeViewModel}"
                       x:DataType="vm:BinaryNodeViewModel">
-          <Canvas Width="80" Height="60">
+          <Canvas Width="80" Height="60"
+                  RenderTransformOrigin="0.5,0.5">
+            <Canvas.RenderTransform>
+              <RotateTransform Angle="{Binding RotationAngle}" />
+            </Canvas.RenderTransform>
+
             <ContentControl Canvas.Left="0"
                             ContentTemplate="{Binding DataTemplate}" />
 
@@ -83,8 +88,14 @@
           </Canvas>
         </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:NodeViewModel}">
-          <Canvas Width="80" Height="40">
+        <DataTemplate DataType="{x:Type vm:NodeViewModel}"
+                      x:DataType="vm:NodeViewModel">
+          <Canvas Width="80" Height="40"
+                  RenderTransformOrigin="0.5,0.5">
+            <Canvas.RenderTransform>
+              <RotateTransform Angle="{Binding RotationAngle}" />
+            </Canvas.RenderTransform>
+
             <ContentControl Canvas.Left="0"
                             ContentTemplate="{Binding DataTemplate}" />
 
@@ -125,7 +136,6 @@
               </ControlTemplate>
             </Setter.Value>
           </Setter>
-
           <Style Selector="^:Selected">
             <Setter Property="Panel.ZIndex" Value="1"/>
           </Style>
@@ -157,6 +167,35 @@
         </DataTemplate>
       </nodify:NodifyEditor.PendingConnectionTemplate>
     </nodify:NodifyEditor>
+
+    <Popup x:Name="NodeContextPopup" x:DataType="vm:NodeViewModel"
+           Placement="Bottom"
+           IsLightDismissEnabled="True">
+      <Border Background="#F3F3F3"
+              BorderBrush="Gray"
+              BorderThickness="1"
+              Padding="0">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="0">
+          <StackPanel.Styles>
+            <Style Selector="Button">
+              <Setter Property="Background" Value="#F3F3F3" />
+              <Setter Property="BorderThickness" Value="0" />
+              <Setter Property="Margin" Value="0" />
+              <Setter Property="CornerRadius" Value="0" />
+              <Setter Property="HorizontalAlignment" Value="Stretch" />
+              <Setter Property="HorizontalContentAlignment" Value="Left" />
+            </Style>
+            <Style Selector="Button:pointerover /template/ ContentPresenter">
+              <Setter Property="Background" Value="#E0E0E0" />
+            </Style>
+          </StackPanel.Styles>
+          <Button Content="Rotate CW" Command="{Binding RotateCommand}" CommandParameter="90" />
+          <Button Content="Rotate ACW" Command="{Binding RotateCommand}" CommandParameter="-90"/>
+          <Button Content="Flip" Command="{Binding FlipCommand}" />
+          <Button Content="Delete" Command="{Binding DeleteCommand}" />
+        </StackPanel>
+      </Border>
+    </Popup>
 
     <Grid Background="{StaticResource LargeGridLinesDrawingBrush}"
           Panel.ZIndex="-2" />

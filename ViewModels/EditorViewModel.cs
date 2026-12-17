@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
@@ -35,15 +36,36 @@ public class EditorViewModel : ViewModelBase
             ? new BinaryNodeViewModel(nodeDef)
             : new NodeViewModel(nodeDef);
         nvm.Location = point;
-        nvm.Rotated += OnNodeRotated;
+        nvm.ConnectorsChanged += OnNodeConnectorsChanged;
+        nvm.Deleted += OnNodeDeleted;
 
         Nodes.Add(nvm);
     }
 
-    private void OnNodeRotated(object? sender, System.EventArgs e)
+    private void OnNodeDeleted(object? sender, EventArgs e)
     {
         if (sender is not NodeViewModel node)
-            throw new System.InvalidOperationException("The rotated node was not provided.");
+            throw new InvalidOperationException("The deleted node was not provided.");
+
+        var connectors = node.Connectors.ToHashSet();
+        var removedConnections = Connections
+            .Where(connection => connectors.Contains(connection.Source) ||
+                                 connectors.Contains(connection.Target))
+            .ToArray();
+
+        foreach (var connection in removedConnections)
+            Connections.Remove(connection);
+
+        foreach (var connector in connectors)
+            connector.IsConnected = false;
+
+        Nodes.Remove(node);
+    }
+
+    private void OnNodeConnectorsChanged(object? sender, EventArgs e)
+    {
+        if (sender is not NodeViewModel node)
+            throw new InvalidOperationException("The node whose connectors changed was not provided.");
 
         var connectors = node.Connectors.ToHashSet();
         var removedConnections = Connections

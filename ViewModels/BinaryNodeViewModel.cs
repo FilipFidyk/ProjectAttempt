@@ -30,4 +30,10 @@ public class BinaryNodeViewModel : NodeViewModel
         base.SetConnectorOpacity(opacity);
         SecondLeftConnnctor.Opacity = opacity;
     }
+
+    protected override void FlipConnectors()
+    {
+        base.FlipConnectors();
+        SecondLeftConnnctor.ConnectorPosition = FlipPosition(SecondLeftConnnctor.ConnectorPosition);
+    }
 }

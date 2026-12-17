@@ -14,6 +14,7 @@ public partial class NodeViewModel : ViewModelBase
 {
     private Point _location;
     private int _rotationAngle;
+    private double _flipScale = 1;
 
 
     public NodeViewModel(NodeDefinition nodeDef)
@@ -27,7 +28,8 @@ public partial class NodeViewModel : ViewModelBase
         FlipCommand = new RelayCommand(Flip);
         DeleteCommand = new RelayCommand(Delete);
     }
-    public event EventHandler? Rotated;
+    public event EventHandler? ConnectorsChanged;
+    public event EventHandler? Deleted;
     public ICommand RotateCommand { get; }
     public ICommand FlipCommand { get; }
     public ICommand DeleteCommand { get; }
@@ -47,6 +49,12 @@ public partial class NodeViewModel : ViewModelBase
     {
         get => _rotationAngle;
         private set => SetProperty(ref _rotationAngle, value);
+    }
+
+    public double FlipScale
+    {
+        get => _flipScale;
+        private set => SetProperty(ref _flipScale, value);
     }
 
     public Point Location
@@ -93,6 +101,13 @@ public partial class NodeViewModel : ViewModelBase
         LeftConnector.ConnectorPosition = RotatePosition(LeftConnector.ConnectorPosition, degrees);
         RightConnector.ConnectorPosition = RotatePosition(RightConnector.ConnectorPosition, degrees);
     }
+
+    protected virtual void FlipConnectors()
+    {
+        LeftConnector.ConnectorPosition = FlipPosition(LeftConnector.ConnectorPosition);
+        RightConnector.ConnectorPosition = FlipPosition(RightConnector.ConnectorPosition);
+    }
+
     private static bool CanRotate(object? parameter) =>
         TryGetRotation(parameter, out _);
 
@@ -106,7 +121,7 @@ public partial class NodeViewModel : ViewModelBase
         }
 
         RotateBy(degrees);
-        Rotated?.Invoke(this, EventArgs.Empty);
+        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
     }
     private static ConnectorPosition RotatePosition(ConnectorPosition position, int degrees) =>
         degrees switch
@@ -128,6 +143,16 @@ public partial class NodeViewModel : ViewModelBase
                 _ => throw new ArgumentOutOfRangeException(nameof(position))
             },
             _ => throw new ArgumentOutOfRangeException(nameof(degrees))
+        };
+
+    protected static ConnectorPosition FlipPosition(ConnectorPosition position) =>
+        position switch
+        {
+            ConnectorPosition.Left => ConnectorPosition.Right,
+            ConnectorPosition.Right => ConnectorPosition.Left,
+            ConnectorPosition.Top => ConnectorPosition.Top,
+            ConnectorPosition.Bottom => ConnectorPosition.Bottom,
+            _ => throw new ArgumentOutOfRangeException(nameof(position))
         };
 
     private static bool TryGetRotation(object? parameter, out int degrees)
@@ -153,12 +178,14 @@ public partial class NodeViewModel : ViewModelBase
 
     private void Delete()
     {
-        throw new NotImplementedException();
+        Deleted?.Invoke(this, EventArgs.Empty);
     }
 
     private void Flip()
     {
-        throw new NotImplementedException();
+        FlipConnectors();
+        FlipScale = -FlipScale;
+        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
     }
 
 }

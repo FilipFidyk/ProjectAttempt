@@ -56,3 +56,15 @@ public class MoveComponentParams : IActionParams
     public Guid Id { get; }
     public Point Location { get; }
 }
+
+public class FlipComponentParams : IActionParams
+{
+    public FlipComponentParams(Guid id, double flipScale)
+    {
+        Id = id;
+        FlipScale = flipScale;
+    }
+
+    public Guid Id { get; }
+    public double FlipScale { get; }
+}

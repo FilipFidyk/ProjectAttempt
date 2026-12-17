@@ -31,6 +31,16 @@ public class Circuit
         CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
+    public void FlipComponent(Guid id, double flipScale)
+    {
+        _components[id].FlipScale = flipScale;
+
+        // TODO : flipScale is not needed as we will just refresh the vm to read the component again 
+        var flipComponentParams = new FlipComponentParams(id, flipScale);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.FlipComponent, flipComponentParams);
+        CircuitUpdatedEvent?.Invoke(this, eventArgs);
+    }
+
     public void RemoveComponent()
     {
         throw new NotImplementedException();

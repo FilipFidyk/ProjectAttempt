@@ -15,7 +15,6 @@ public partial class NodeViewModel : ViewModelBase
 {
     private CircuitComponent _component;
     private int _rotationAngle;
-    private double _flipScale = 1;
 
 
     // public NodeViewModel(NodeDefinition nodeDef)
@@ -70,8 +69,7 @@ public partial class NodeViewModel : ViewModelBase
 
     public double FlipScale
     {
-        get => _flipScale;
-        private set => SetProperty(ref _flipScale, value);
+        get => _component.FlipScale;
     }
 
     public Point Location
@@ -94,11 +92,13 @@ public partial class NodeViewModel : ViewModelBase
         SetConnectorOpacity(value ? 1 : 0);
     }
 
-    public void NotifyComponentChanged()
+    public void NotifyLocationChanged() => OnPropertyChanged(nameof(Location));
+
+    public void NotifyFlipScaleChanged()
     {
-        OnPropertyChanged(nameof(Location));
+        FlipConnectors();
+        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
         OnPropertyChanged(nameof(FlipScale));
-        OnPropertyChanged(nameof(RotationAngle));
     }
 
     protected virtual void SetConnectorOpacity(double opacity)
@@ -207,9 +207,9 @@ public partial class NodeViewModel : ViewModelBase
 
     private void Flip()
     {
-        FlipConnectors();
-        FlipScale = -FlipScale;
-        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
+        var flipComponentParams = new FlipComponentParams(_component.Id, -_component.FlipScale);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.FlipComponent, flipComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
     }
 
 }

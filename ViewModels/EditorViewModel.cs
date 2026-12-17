@@ -112,6 +112,10 @@ public class EditorViewModel : ViewModelBase
                 var moveComponentParams = e.Parameters as MoveComponentParams;
                 _circuit.MoveComponent(moveComponentParams!.Id, moveComponentParams!.Location);
                 break;
+            case ActionType.FlipComponent:
+                var flipComponentParams = e.Parameters as FlipComponentParams;
+                _circuit.FlipComponent(flipComponentParams!.Id, flipComponentParams!.FlipScale);
+                break;
             default:
                 throw new NotSupportedException();
 
@@ -137,8 +141,14 @@ public class EditorViewModel : ViewModelBase
                 break;
             case ActionType.MoveComponent:
                 var moveComponentParams = e.Parameters as MoveComponentParams;
-                var node = Nodes.Single(x => x.Id == moveComponentParams!.Id);
-                node.NotifyComponentChanged();
+                var nodeToMove = Nodes.Single(x => x.Id == moveComponentParams!.Id);
+                nodeToMove.NotifyLocationChanged();
+                break;
+            case ActionType.FlipComponent:
+                var flipComponentParams = e.Parameters as FlipComponentParams;
+                var nodeToFlip = Nodes.Single(x => x.Id == flipComponentParams!.Id);
+                nodeToFlip.NotifyFlipScaleChanged();
+                nodeToFlip.NotifyLocationChanged();
                 break;
 
             default:

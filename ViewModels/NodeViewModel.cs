@@ -43,7 +43,6 @@ public partial class NodeViewModel : ViewModelBase
 
     public event EventHandler<CircuitUpdatedEventArgs>? ComponentChangedEvent;
     public event EventHandler? ConnectorsChanged;
-    public event EventHandler? Deleted;
     public ICommand RotateCommand { get; }
     public ICommand FlipCommand { get; }
     public ICommand DeleteCommand { get; }
@@ -186,7 +185,9 @@ public partial class NodeViewModel : ViewModelBase
 
     private void Delete()
     {
-        Deleted?.Invoke(this, EventArgs.Empty);
+        var deleteComponentParams = new DeleteComponentParams(_component.Id);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.DeleteComponent, deleteComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
     }
 
     private void Flip()

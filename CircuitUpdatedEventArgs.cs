@@ -28,7 +28,7 @@ public enum ActionType
     RotateComponent,
     FlipComponent,
     MoveComponent,
-    RemoveComponent,
+    DeleteComponent,
     AddConnection,
     RemoveConnection,
 }
@@ -79,4 +79,14 @@ public class RotateComponentParams : IActionParams
 
     public Guid Id { get; }
     public int RotateAngle { get; }
+}
+
+public class DeleteComponentParams : IActionParams
+{
+    public DeleteComponentParams(Guid id)
+    {
+        Id = id;
+    }
+
+    public Guid Id { get; }
 }

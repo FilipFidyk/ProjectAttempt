@@ -34,26 +34,6 @@ public class EditorViewModel : ViewModelBase
         _circuit.AddComponent(nodeDef, point);
     }
 
-    private void OnNodeDeleted(object? sender, EventArgs e)
-    {
-        if (sender is not NodeViewModel node)
-            throw new InvalidOperationException("The deleted node was not provided.");
-
-        var connectors = node.Connectors.ToHashSet();
-        var removedConnections = Connections
-            .Where(connection => connectors.Contains(connection.Source) ||
-                                 connectors.Contains(connection.Target))
-            .ToArray();
-
-        foreach (var connection in removedConnections)
-            Connections.Remove(connection);
-
-        foreach (var connector in connectors)
-            connector.IsConnected = false;
-
-        Nodes.Remove(node);
-    }
-
     private void OnNodeConnectorsChanged(object? sender, EventArgs e)
     {
         if (sender is not NodeViewModel node)
@@ -120,6 +100,10 @@ public class EditorViewModel : ViewModelBase
                 var rotateComponentParams = e.Parameters as RotateComponentParams;
                 _circuit.RotateComponent(rotateComponentParams!.Id, rotateComponentParams!.RotateAngle);
                 break;
+            case ActionType.DeleteComponent:
+                var deleteComponentParams = e.Parameters as DeleteComponentParams;
+                _circuit.DeleteComponent(deleteComponentParams!.Id);
+                break;
             default:
                 throw new NotSupportedException();
 
@@ -139,7 +123,6 @@ public class EditorViewModel : ViewModelBase
 
                 nvm.ComponentChangedEvent += OnComponentChanged;
                 nvm.ConnectorsChanged += OnNodeConnectorsChanged;
-                nvm.Deleted += OnNodeDeleted;
 
                 Nodes.Add(nvm);
                 break;
@@ -158,7 +141,24 @@ public class EditorViewModel : ViewModelBase
                 var nodeToRotate = Nodes.Single(x => x.Id == rotateComponentParams!.Id);
                 nodeToRotate.NotifyRotateAngleChanged(rotateComponentParams!.RotateAngle);
                 break;
+            case ActionType.DeleteComponent:
+                var deleteComponentParams = e.Parameters as DeleteComponentParams;
+                var node = Nodes.Single(x => x.Id == deleteComponentParams!.Id);
 
+                var connectors = node.Connectors.ToHashSet();
+                var removedConnections = Connections
+                    .Where(connection => connectors.Contains(connection.Source) ||
+                                         connectors.Contains(connection.Target))
+                    .ToArray();
+
+                foreach (var connection in removedConnections)
+                    Connections.Remove(connection);
+
+                foreach (var connector in connectors)
+                    connector.IsConnected = false;
+
+                Nodes.Remove(node);
+                break;
             default:
                 throw new NotSupportedException();
         }

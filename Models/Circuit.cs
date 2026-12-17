@@ -49,9 +49,13 @@ public class Circuit
         CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
-    public void RemoveComponent()
+    public void DeleteComponent(Guid id)
     {
-        throw new NotImplementedException();
+        _components.Remove(id);
+
+        var deleteComponentParams = new DeleteComponentParams(id);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.DeleteComponent, deleteComponentParams);
+        CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
     public void AddConnection()

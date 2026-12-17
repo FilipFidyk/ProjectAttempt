@@ -7,7 +7,7 @@ namespace ProjectAttempt.ViewModels;
 
 public class BinaryNodeViewModel : NodeViewModel
 {
-    public BinaryNodeViewModel(NodeDefinition nodeDef) : base(nodeDef)
+    public BinaryNodeViewModel(CircuitComponent component) : base(component)
     {
         SecondLeftConnnctor = new(ConnectorPosition.Left);
     }

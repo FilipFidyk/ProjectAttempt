@@ -12,22 +12,37 @@ namespace ProjectAttempt.ViewModels;
 
 public partial class NodeViewModel : ViewModelBase
 {
+    private CircuitComponent _component;
     private Point _location;
     private int _rotationAngle;
     private double _flipScale = 1;
 
 
-    public NodeViewModel(NodeDefinition nodeDef)
+    // public NodeViewModel(NodeDefinition nodeDef)
+    // {
+    //     
+
+    //     LeftConnector = new(ConnectorPosition.Left);
+    //     RightConnector = new(ConnectorPosition.Right);
+    //     DataTemplate = nodeDef.PreviewTemplate;
+    //     RotateCommand = new RelayCommand<object?>(Rotate, CanRotate);
+    //     FlipCommand = new RelayCommand(Flip);
+    //     DeleteCommand = new RelayCommand(Delete);
+    // }
+
+    public NodeViewModel(CircuitComponent component)
     {
+        _component = component;
         _location = default;
 
+        DataTemplate = component.DataTemplate;
         LeftConnector = new(ConnectorPosition.Left);
         RightConnector = new(ConnectorPosition.Right);
-        DataTemplate = nodeDef.PreviewTemplate;
         RotateCommand = new RelayCommand<object?>(Rotate, CanRotate);
         FlipCommand = new RelayCommand(Flip);
         DeleteCommand = new RelayCommand(Delete);
     }
+
     public event EventHandler? ConnectorsChanged;
     public event EventHandler? Deleted;
     public ICommand RotateCommand { get; }

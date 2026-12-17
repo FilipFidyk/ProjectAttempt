@@ -1,20 +1,18 @@
 using System;
+using System.ComponentModel;
+using ProjectAttempt.Models;
 
 namespace ProjectAttempt;
 
 public class CircuitUpdatedEventArgs : EventArgs
 {
-
     public CircuitUpdatedEventArgs(
-        Guid id,
         ActionType action,
         IActionParams parameters) : base()
     {
-        Id = id;
         Action = action;
         Parameters = parameters;
     }
-    public Guid Id { get; }
 
     public ActionType Action { get; }
 
@@ -37,5 +35,10 @@ public interface IActionParams { }
 
 public class AddNodeParams : IActionParams
 {
+    public AddNodeParams(CircuitComponent component)
+    {
+        Component = component;
+    }
 
+    public CircuitComponent Component { get; }
 }

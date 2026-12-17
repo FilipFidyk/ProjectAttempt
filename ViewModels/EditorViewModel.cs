@@ -13,33 +13,25 @@ namespace ProjectAttempt.ViewModels;
 public class EditorViewModel : ViewModelBase
 {
     private readonly NodeCatalogueStore _ncs;
-    public EditorViewModel(NodeCatalogueStore ncs)
+    private readonly Circuit _circuit;
+    public EditorViewModel(NodeCatalogueStore ncs, Circuit circuit)
     {
         _ncs = ncs;
+        _circuit = circuit;
+        _circuit.CircuitUpdatedEvent += OnCircuitUpdated;
 
         PendingConnection = new(this);
         DisconnectConnectorCommand = new RelayCommand<ConnectorViewModel>(Disconnect);
     }
-
-
     public ObservableCollection<NodeViewModel> Nodes { get; } = [];
     public ObservableCollection<ConnectionViewModel> Connections { get; } = [];
-
     public PendingConnectionViewModel PendingConnection { get; }
-
     public ICommand DisconnectConnectorCommand { get; }
 
     public void AddNode(string definitionName, Point point)
     {
         NodeDefinition nodeDef = _ncs.Get(definitionName);
-        NodeViewModel nvm = nodeDef.InputCount == 2
-            ? new BinaryNodeViewModel(nodeDef)
-            : new NodeViewModel(nodeDef);
-        nvm.Location = point;
-        nvm.ConnectorsChanged += OnNodeConnectorsChanged;
-        nvm.Deleted += OnNodeDeleted;
-
-        Nodes.Add(nvm);
+        _circuit.AddNode(nodeDef, point);
     }
 
     private void OnNodeDeleted(object? sender, EventArgs e)
@@ -101,12 +93,37 @@ public class EditorViewModel : ViewModelBase
         }
     }
 
-    private void Disconnect(ConnectorViewModel connector)
+    private void Disconnect(ConnectorViewModel? connector)
     {
+        if (connector is null) throw new InvalidOperationException(nameof(connector) + "shouldn't be null");
+
         var connection = Connections.First(x => x.Source == connector || x.Target == connector);
         connection.Source.IsConnected = false;  // This is not correct if there are multiple connections to the same connector
         connection.Target.IsConnected = false;
         Connections.Remove(connection);
+    }
+
+    private void OnCircuitUpdated(object? sender, CircuitUpdatedEventArgs e)
+    {
+        switch (e.Action)
+        {
+            case ActionType.AddNode:
+                var addActionParams = e.Parameters as AddNodeParams;
+                var component = addActionParams!.Component;
+                NodeViewModel nvm = component.InputCount == 2
+                    ? new BinaryNodeViewModel(component)
+                    : new NodeViewModel(component);
+
+                nvm.ConnectorsChanged += OnNodeConnectorsChanged;
+                nvm.Deleted += OnNodeDeleted;
+
+                // TODO : Remove when the move command is implemented properly
+                nvm.Location = component.Location;
+                Nodes.Add(nvm);
+                break;
+            default:
+                throw new NotSupportedException();
+        }
     }
 
 }

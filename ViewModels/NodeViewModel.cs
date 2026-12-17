@@ -36,7 +36,7 @@ public partial class NodeViewModel : ViewModelBase
         DataTemplate = component.DataTemplate;
         LeftConnector = new(ConnectorPosition.Left);
         RightConnector = new(ConnectorPosition.Right);
-        RotateCommand = new RelayCommand<object?>(Rotate, CanRotate);
+        RotateCommand = new RelayCommand<object?>(Rotate);
         FlipCommand = new RelayCommand(Flip);
         DeleteCommand = new RelayCommand(Delete);
     }
@@ -62,12 +62,7 @@ public partial class NodeViewModel : ViewModelBase
 
     public Guid Id => _component.Id;
 
-    public int RotationAngle
-    {
-        get => _rotationAngle;
-        private set => SetProperty(ref _rotationAngle, value);
-    }
-
+    public int RotationAngle => _component.RotateAngle;
 
     public Point Location
     {
@@ -93,9 +88,16 @@ public partial class NodeViewModel : ViewModelBase
 
     public void NotifyFlipScaleChanged()
     {
+        OnPropertyChanged(nameof(FlipScale));
         FlipConnectors();
         ConnectorsChanged?.Invoke(this, EventArgs.Empty);
-        OnPropertyChanged(nameof(FlipScale));
+    }
+
+    public void NotifyRotateAngleChanged(int rotateAngle)
+    {
+        OnPropertyChanged(nameof(RotationAngle));
+        RotateConnectors(rotateAngle);
+        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     protected virtual void SetConnectorOpacity(double opacity)
@@ -104,47 +106,13 @@ public partial class NodeViewModel : ViewModelBase
         RightConnector.Opacity = opacity;
     }
 
-    protected virtual void RotateBy(int degrees)
-    {
-        if (degrees is not (90 or -90))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(degrees),
-                "Rotation must be exactly 90 or -90 degrees.");
-        }
-
-        RotationAngle = (RotationAngle + degrees + 360) % 360;
-        RotateConnectors(degrees);
-    }
-
     protected virtual void RotateConnectors(int degrees)
     {
         LeftConnector.ConnectorPosition = RotatePosition(LeftConnector.ConnectorPosition, degrees);
         RightConnector.ConnectorPosition = RotatePosition(RightConnector.ConnectorPosition, degrees);
     }
 
-    protected virtual void FlipConnectors()
-    {
-        LeftConnector.ConnectorPosition = FlipPosition(LeftConnector.ConnectorPosition);
-        RightConnector.ConnectorPosition = FlipPosition(RightConnector.ConnectorPosition);
-    }
-
-    private static bool CanRotate(object? parameter) =>
-        TryGetRotation(parameter, out _);
-
-    private void Rotate(object? parameter)
-    {
-        if (!TryGetRotation(parameter, out int degrees))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(parameter),
-                "Rotation must be exactly 90 or -90 degrees.");
-        }
-
-        RotateBy(degrees);
-        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
-    }
-    private static ConnectorPosition RotatePosition(ConnectorPosition position, int degrees) =>
+    protected static ConnectorPosition RotatePosition(ConnectorPosition position, int degrees) =>
         degrees switch
         {
             90 => position switch
@@ -166,15 +134,34 @@ public partial class NodeViewModel : ViewModelBase
             _ => throw new ArgumentOutOfRangeException(nameof(degrees))
         };
 
+    protected virtual void FlipConnectors()
+    {
+        LeftConnector.ConnectorPosition = FlipPosition(LeftConnector.ConnectorPosition);
+        RightConnector.ConnectorPosition = FlipPosition(RightConnector.ConnectorPosition);
+    }
     protected static ConnectorPosition FlipPosition(ConnectorPosition position) =>
         position switch
         {
             ConnectorPosition.Left => ConnectorPosition.Right,
             ConnectorPosition.Right => ConnectorPosition.Left,
-            ConnectorPosition.Top => ConnectorPosition.Top,
-            ConnectorPosition.Bottom => ConnectorPosition.Bottom,
+            ConnectorPosition.Top => ConnectorPosition.Bottom,
+            ConnectorPosition.Bottom => ConnectorPosition.Top,
             _ => throw new ArgumentOutOfRangeException(nameof(position))
         };
+
+    private void Rotate(object? parameter)
+    {
+        if (!TryGetRotation(parameter, out int degrees))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(parameter),
+                "Rotation must be exactly 90 or -90 degrees.");
+        }
+
+        var rotateComponentParams = new RotateComponentParams(_component.Id, degrees);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.RotateComponent, rotateComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
+    }
 
     private static bool TryGetRotation(object? parameter, out int degrees)
     {
@@ -208,5 +195,4 @@ public partial class NodeViewModel : ViewModelBase
         var eventArgs = new CircuitUpdatedEventArgs(ActionType.FlipComponent, flipComponentParams);
         ComponentChangedEvent?.Invoke(this, eventArgs);
     }
-
 }

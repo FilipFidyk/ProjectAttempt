@@ -116,6 +116,10 @@ public class EditorViewModel : ViewModelBase
                 var flipComponentParams = e.Parameters as FlipComponentParams;
                 _circuit.FlipComponent(flipComponentParams!.Id, flipComponentParams!.FlipScale);
                 break;
+            case ActionType.RotateComponent:
+                var rotateComponentParams = e.Parameters as RotateComponentParams;
+                _circuit.RotateComponent(rotateComponentParams!.Id, rotateComponentParams!.RotateAngle);
+                break;
             default:
                 throw new NotSupportedException();
 
@@ -148,7 +152,11 @@ public class EditorViewModel : ViewModelBase
                 var flipComponentParams = e.Parameters as FlipComponentParams;
                 var nodeToFlip = Nodes.Single(x => x.Id == flipComponentParams!.Id);
                 nodeToFlip.NotifyFlipScaleChanged();
-                nodeToFlip.NotifyLocationChanged();
+                break;
+            case ActionType.RotateComponent:
+                var rotateComponentParams = e.Parameters as RotateComponentParams;
+                var nodeToRotate = Nodes.Single(x => x.Id == rotateComponentParams!.Id);
+                nodeToRotate.NotifyRotateAngleChanged(rotateComponentParams!.RotateAngle);
                 break;
 
             default:

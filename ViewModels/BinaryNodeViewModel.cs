@@ -36,4 +36,10 @@ public class BinaryNodeViewModel : NodeViewModel
         base.FlipConnectors();
         SecondLeftConnnctor.ConnectorPosition = FlipPosition(SecondLeftConnnctor.ConnectorPosition);
     }
+
+    protected override void RotateConnectors(int degrees)
+    {
+        base.RotateConnectors(degrees);
+        SecondLeftConnnctor.ConnectorPosition = RotatePosition(SecondLeftConnnctor.ConnectorPosition, degrees);
+    }
 }

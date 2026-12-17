@@ -68,3 +68,15 @@ public class FlipComponentParams : IActionParams
     public Guid Id { get; }
     public double FlipScale { get; }
 }
+
+public class RotateComponentParams : IActionParams
+{
+    public RotateComponentParams(Guid id, int rotateAngle)
+    {
+        Id = id;
+        RotateAngle = rotateAngle;
+    }
+
+    public Guid Id { get; }
+    public int RotateAngle { get; }
+}

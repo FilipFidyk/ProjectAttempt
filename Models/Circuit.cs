@@ -40,6 +40,14 @@ public class Circuit
         var eventArgs = new CircuitUpdatedEventArgs(ActionType.FlipComponent, flipComponentParams);
         CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
+    public void RotateComponent(Guid id, int rotateAngle)
+    {
+        _components[id].RotateAngle = (_components[id].RotateAngle + rotateAngle + 360) % 360;
+
+        var rotateComponentParams = new RotateComponentParams(id, rotateAngle);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.RotateComponent, rotateComponentParams);
+        CircuitUpdatedEvent?.Invoke(this, eventArgs);
+    }
 
     public void RemoveComponent()
     {
@@ -60,4 +68,5 @@ public class Circuit
         new(
             Math.Round(location.X / Constants.GridSize) * Constants.GridSize,
             Math.Round(location.Y / Constants.GridSize) * Constants.GridSize);
+
 }

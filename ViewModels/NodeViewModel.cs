@@ -58,6 +58,7 @@ public partial class NodeViewModel : ViewModelBase
             yield return RightConnector;
         }
     }
+    public double FlipScale => _component.FlipScale;
 
     public Guid Id => _component.Id;
 
@@ -67,10 +68,6 @@ public partial class NodeViewModel : ViewModelBase
         private set => SetProperty(ref _rotationAngle, value);
     }
 
-    public double FlipScale
-    {
-        get => _component.FlipScale;
-    }
 
     public Point Location
     {

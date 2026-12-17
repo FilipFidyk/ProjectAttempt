@@ -24,20 +24,20 @@ public class CircuitUpdatedEventArgs : EventArgs
 
 public enum ActionType
 {
-    AddNode,
-    RotateNode,
-    FlipNode,
-    MoveNode,
-    RemoveNode,
+    AddComponent,
+    RotateComponent,
+    FlipComponent,
+    MoveComponent,
+    RemoveComponent,
     AddConnection,
     RemoveConnection,
 }
 
 public interface IActionParams { }
 
-public class AddNodeParams : IActionParams
+public class AddComponentParams : IActionParams
 {
-    public AddNodeParams(CircuitComponent component)
+    public AddComponentParams(CircuitComponent component)
     {
         Component = component;
     }
@@ -45,9 +45,9 @@ public class AddNodeParams : IActionParams
     public CircuitComponent Component { get; }
 }
 
-public class MoveNodeParams : IActionParams
+public class MoveComponentParams : IActionParams
 {
-    public MoveNodeParams(Guid id, Point location)
+    public MoveComponentParams(Guid id, Point location)
     {
         Id = id;
         Location = location;

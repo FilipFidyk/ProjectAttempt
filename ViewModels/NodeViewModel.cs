@@ -81,8 +81,8 @@ public partial class NodeViewModel : ViewModelBase
         {
             if (value == _component.Location) return;
 
-            var moveComponentParams = new MoveNodeParams(_component.Id, value);
-            var eventArgs = new CircuitUpdatedEventArgs(ActionType.MoveNode, moveComponentParams);
+            var moveComponentParams = new MoveComponentParams(_component.Id, value);
+            var eventArgs = new CircuitUpdatedEventArgs(ActionType.MoveComponent, moveComponentParams);
             ComponentChangedEvent?.Invoke(this, eventArgs);
         }
     }

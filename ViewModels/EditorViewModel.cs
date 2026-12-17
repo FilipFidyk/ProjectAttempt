@@ -31,7 +31,7 @@ public class EditorViewModel : ViewModelBase
     public void AddNode(string definitionName, Point point)
     {
         NodeDefinition nodeDef = _ncs.Get(definitionName);
-        _circuit.AddNode(nodeDef, point);
+        _circuit.AddComponent(nodeDef, point);
     }
 
     private void OnNodeDeleted(object? sender, EventArgs e)
@@ -108,9 +108,9 @@ public class EditorViewModel : ViewModelBase
     {
         switch (e.Action)
         {
-            case ActionType.MoveNode:
-                var moveActionParams = e.Parameters as MoveNodeParams;
-                _circuit.MoveNode(moveActionParams!.Id, moveActionParams!.Location);
+            case ActionType.MoveComponent:
+                var moveComponentParams = e.Parameters as MoveComponentParams;
+                _circuit.MoveComponent(moveComponentParams!.Id, moveComponentParams!.Location);
                 break;
             default:
                 throw new NotSupportedException();
@@ -122,8 +122,8 @@ public class EditorViewModel : ViewModelBase
     {
         switch (e.Action)
         {
-            case ActionType.AddNode:
-                var addComponentParams = e.Parameters as AddNodeParams;
+            case ActionType.AddComponent:
+                var addComponentParams = e.Parameters as AddComponentParams;
                 var component = addComponentParams!.Component;
                 NodeViewModel nvm = component.InputCount == 2
                     ? new BinaryNodeViewModel(component)
@@ -135,8 +135,8 @@ public class EditorViewModel : ViewModelBase
 
                 Nodes.Add(nvm);
                 break;
-            case ActionType.MoveNode:
-                var moveComponentParams = e.Parameters as MoveNodeParams;
+            case ActionType.MoveComponent:
+                var moveComponentParams = e.Parameters as MoveComponentParams;
                 var node = Nodes.Single(x => x.Id == moveComponentParams!.Id);
                 node.NotifyComponentChanged();
                 break;

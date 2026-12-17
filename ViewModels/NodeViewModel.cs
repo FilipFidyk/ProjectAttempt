@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Templates;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Nodify;
@@ -13,7 +14,6 @@ namespace ProjectAttempt.ViewModels;
 public partial class NodeViewModel : ViewModelBase
 {
     private CircuitComponent _component;
-    private Point _location;
     private int _rotationAngle;
     private double _flipScale = 1;
 
@@ -33,7 +33,6 @@ public partial class NodeViewModel : ViewModelBase
     public NodeViewModel(CircuitComponent component)
     {
         _component = component;
-        _location = default;
 
         DataTemplate = component.DataTemplate;
         LeftConnector = new(ConnectorPosition.Left);
@@ -43,6 +42,7 @@ public partial class NodeViewModel : ViewModelBase
         DeleteCommand = new RelayCommand(Delete);
     }
 
+    public event EventHandler<CircuitUpdatedEventArgs>? ComponentChangedEvent;
     public event EventHandler? ConnectorsChanged;
     public event EventHandler? Deleted;
     public ICommand RotateCommand { get; }
@@ -60,6 +60,8 @@ public partial class NodeViewModel : ViewModelBase
         }
     }
 
+    public Guid Id => _component.Id;
+
     public int RotationAngle
     {
         get => _rotationAngle;
@@ -74,14 +76,14 @@ public partial class NodeViewModel : ViewModelBase
 
     public Point Location
     {
-        get => _location;
+        get => _component.Location;
         set
         {
-            var snapped = new Point(
-                Math.Round(value.X / Constants.GridSize) * Constants.GridSize,
-                Math.Round(value.Y / Constants.GridSize) * Constants.GridSize);
+            if (value == _component.Location) return;
 
-            SetProperty(ref _location, snapped);
+            var moveComponentParams = new MoveNodeParams(_component.Id, value);
+            var eventArgs = new CircuitUpdatedEventArgs(ActionType.MoveNode, moveComponentParams);
+            ComponentChangedEvent?.Invoke(this, eventArgs);
         }
     }
 
@@ -90,6 +92,13 @@ public partial class NodeViewModel : ViewModelBase
     partial void OnIsSelectedChanged(bool value)
     {
         SetConnectorOpacity(value ? 1 : 0);
+    }
+
+    public void NotifyComponentChanged()
+    {
+        OnPropertyChanged(nameof(Location));
+        OnPropertyChanged(nameof(FlipScale));
+        OnPropertyChanged(nameof(RotationAngle));
     }
 
     protected virtual void SetConnectorOpacity(double opacity)

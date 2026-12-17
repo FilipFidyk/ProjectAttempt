@@ -1,5 +1,7 @@
 using System;
 using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
 using ProjectAttempt.Models;
 
 namespace ProjectAttempt;
@@ -41,4 +43,16 @@ public class AddNodeParams : IActionParams
     }
 
     public CircuitComponent Component { get; }
+}
+
+public class MoveNodeParams : IActionParams
+{
+    public MoveNodeParams(Guid id, Point location)
+    {
+        Id = id;
+        Location = location;
+    }
+
+    public Guid Id { get; }
+    public Point Location { get; }
 }

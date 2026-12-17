@@ -21,9 +21,18 @@ public class Circuit
         CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
-    public void MoveNode()
+    public void MoveNode(Guid id, Point location)
     {
-        throw new NotImplementedException();
+        var snapped = new Point(
+            Math.Round(location.X / Constants.GridSize) * Constants.GridSize,
+            Math.Round(location.Y / Constants.GridSize) * Constants.GridSize);
+
+        _nodes[id].Location = snapped;
+
+        // TODO :  location is not needed as we will just refresh the vm to read the component again 
+        var moveNodeParams = new MoveNodeParams(id, snapped);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.MoveNode, moveNodeParams);
+        CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
     public void RemoveNode()

@@ -103,24 +103,44 @@ public class EditorViewModel : ViewModelBase
         Connections.Remove(connection);
     }
 
+
+    private void OnComponentChanged(object? sender, CircuitUpdatedEventArgs e)
+    {
+        switch (e.Action)
+        {
+            case ActionType.MoveNode:
+                var moveActionParams = e.Parameters as MoveNodeParams;
+                _circuit.MoveNode(moveActionParams!.Id, moveActionParams!.Location);
+                break;
+            default:
+                throw new NotSupportedException();
+
+        }
+    }
+
     private void OnCircuitUpdated(object? sender, CircuitUpdatedEventArgs e)
     {
         switch (e.Action)
         {
             case ActionType.AddNode:
-                var addActionParams = e.Parameters as AddNodeParams;
-                var component = addActionParams!.Component;
+                var addComponentParams = e.Parameters as AddNodeParams;
+                var component = addComponentParams!.Component;
                 NodeViewModel nvm = component.InputCount == 2
                     ? new BinaryNodeViewModel(component)
                     : new NodeViewModel(component);
 
+                nvm.ComponentChangedEvent += OnComponentChanged;
                 nvm.ConnectorsChanged += OnNodeConnectorsChanged;
                 nvm.Deleted += OnNodeDeleted;
 
-                // TODO : Remove when the move command is implemented properly
-                nvm.Location = component.Location;
                 Nodes.Add(nvm);
                 break;
+            case ActionType.MoveNode:
+                var moveComponentParams = e.Parameters as MoveNodeParams;
+                var node = Nodes.Single(x => x.Id == moveComponentParams!.Id);
+                node.NotifyComponentChanged();
+                break;
+
             default:
                 throw new NotSupportedException();
         }

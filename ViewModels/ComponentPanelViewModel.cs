@@ -17,6 +17,7 @@ public class ComponentPanelViewModel
             new("Circuit", ComponentType.Circuit, ncs.AllNodes),
             new("Logic", ComponentType.Logic, ncs.AllNodes)
         ];
+        SelectedTab = Tabs.Single(x => x.Header == "All");
     }
 
 

@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Templates;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Nodify;
 using ProjectAttempt.Models;
 
@@ -9,25 +13,79 @@ namespace ProjectAttempt.ViewModels;
 
 public partial class NodeViewModel : ViewModelBase
 {
-    private Point _location;
+    protected CircuitComponent _component;
+
+    public NodeViewModel(CircuitComponent component)
+    {
+        _component = component;
+
+        DataTemplate = component.DataTemplate;
+        LeftConnector = new(_component.GetInputConnector(0), ConnectorPosition.Left);
+        RightConnector = new(_component.GetOutputConnector(), ConnectorPosition.Right);
+        RotateCommand = new RelayCommand<object?>(Rotate);
+        FlipCommand = new RelayCommand(Flip);
+        DeleteCommand = new RelayCommand(Delete);
+    }
+
+    public event EventHandler<CircuitUpdatedEventArgs>? ComponentChangedEvent;
+    public ICommand RotateCommand { get; }
+    public ICommand FlipCommand { get; }
+    public ICommand DeleteCommand { get; }
+    public IDataTemplate DataTemplate { get; }
+    public ConnectorViewModel LeftConnector { get; }
+    public ConnectorViewModel RightConnector { get; }
+    public virtual IEnumerable<ConnectorViewModel> Connectors
+    {
+        get
+        {
+            yield return LeftConnector;
+            yield return RightConnector;
+        }
+    }
+    public double FlipScale => _component.FlipScale;
+
+    public virtual double RotationOffsetX => 0;
+
+    public virtual double RotationOffsetY => 0;
+
+    public Guid Id => _component.Id;
+
+    public int RotationAngle => _component.RotateAngle;
+
+    public Point Location
+    {
+        get => _component.Location;
+        set
+        {
+            if (value == _component.Location) return;
+
+            var moveComponentParams = new MoveComponentParams(_component.Id, value);
+            var eventArgs = new CircuitUpdatedEventArgs(ActionType.MoveComponent, moveComponentParams);
+            ComponentChangedEvent?.Invoke(this, eventArgs);
+        }
+    }
 
     [ObservableProperty]
     private bool _isSelected;
-
-    public NodeViewModel(NodeDefinition nodeDef)
-    {
-        _location = default;
-
-        LeftConnector = new(ConnectorPosition.Left);
-        RightConnector = new(ConnectorPosition.Right);
-        DataTemplate = nodeDef.PreviewTemplate;
-    }
-    public ConnectorViewModel LeftConnector { get; }
-    public ConnectorViewModel RightConnector { get; }
-
     partial void OnIsSelectedChanged(bool value)
     {
         SetConnectorOpacity(value ? 1 : 0);
+    }
+
+    public void NotifyLocationChanged() => OnPropertyChanged(nameof(Location));
+
+    public void NotifyFlipScaleChanged()
+    {
+        OnPropertyChanged(nameof(FlipScale));
+        FlipConnectors();
+    }
+
+    public void NotifyRotateAngleChanged(int rotateAngle)
+    {
+        OnPropertyChanged(nameof(RotationAngle));
+        OnPropertyChanged(nameof(RotationOffsetX));
+        OnPropertyChanged(nameof(RotationOffsetY));
+        RotateConnectors(rotateAngle);
     }
 
     protected virtual void SetConnectorOpacity(double opacity)
@@ -36,18 +94,94 @@ public partial class NodeViewModel : ViewModelBase
         RightConnector.Opacity = opacity;
     }
 
-    public IDataTemplate DataTemplate { get; }
-    public Point Location
+    protected virtual void RotateConnectors(int degrees)
     {
-        get => _location;
-        set
-        {
-            var snapped = new Point(
-                Math.Round(value.X / Constants.GridSize) * Constants.GridSize,
-                Math.Round(value.Y / Constants.GridSize) * Constants.GridSize);
-
-            SetProperty(ref _location, snapped);
-        }
+        LeftConnector.ConnectorPosition = RotatePosition(LeftConnector.ConnectorPosition, degrees);
+        RightConnector.ConnectorPosition = RotatePosition(RightConnector.ConnectorPosition, degrees);
     }
 
+    protected static ConnectorPosition RotatePosition(ConnectorPosition position, int degrees) =>
+        degrees switch
+        {
+            90 => position switch
+            {
+                ConnectorPosition.Left => ConnectorPosition.Top,
+                ConnectorPosition.Top => ConnectorPosition.Right,
+                ConnectorPosition.Right => ConnectorPosition.Bottom,
+                ConnectorPosition.Bottom => ConnectorPosition.Left,
+                _ => throw new ArgumentOutOfRangeException(nameof(position))
+            },
+            -90 => position switch
+            {
+                ConnectorPosition.Left => ConnectorPosition.Bottom,
+                ConnectorPosition.Bottom => ConnectorPosition.Right,
+                ConnectorPosition.Right => ConnectorPosition.Top,
+                ConnectorPosition.Top => ConnectorPosition.Left,
+                _ => throw new ArgumentOutOfRangeException(nameof(position))
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(degrees))
+        };
+
+    protected virtual void FlipConnectors()
+    {
+        LeftConnector.ConnectorPosition = FlipPosition(LeftConnector.ConnectorPosition);
+        RightConnector.ConnectorPosition = FlipPosition(RightConnector.ConnectorPosition);
+    }
+    protected static ConnectorPosition FlipPosition(ConnectorPosition position) =>
+        position switch
+        {
+            ConnectorPosition.Left => ConnectorPosition.Right,
+            ConnectorPosition.Right => ConnectorPosition.Left,
+            ConnectorPosition.Top => ConnectorPosition.Bottom,
+            ConnectorPosition.Bottom => ConnectorPosition.Top,
+            _ => throw new ArgumentOutOfRangeException(nameof(position))
+        };
+
+    private void Rotate(object? parameter)
+    {
+        if (!TryGetRotation(parameter, out int degrees))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(parameter),
+                "Rotation must be exactly 90 or -90 degrees.");
+        }
+
+        var rotateComponentParams = new RotateComponentParams(_component.Id, degrees);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.RotateComponent, rotateComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
+    }
+
+    private void Delete()
+    {
+        var deleteComponentParams = new DeleteComponentParams(_component.Id);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.DeleteComponent, deleteComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
+    }
+
+    private void Flip()
+    {
+        var flipComponentParams = new FlipComponentParams(_component.Id, -_component.FlipScale);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.FlipComponent, flipComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
+    }
+
+    private static bool TryGetRotation(object? parameter, out int degrees)
+    {
+        if (parameter is int value && value is 90 or -90)
+        {
+            degrees = value;
+            return true;
+        }
+
+        if (parameter is string text &&
+            int.TryParse(text, out value) &&
+            value is 90 or -90)
+        {
+            degrees = value;
+            return true;
+        }
+
+        degrees = 0;
+        return false;
+    }
 }

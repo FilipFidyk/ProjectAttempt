@@ -28,7 +28,6 @@ public partial class NodeViewModel : ViewModelBase
     }
 
     public event EventHandler<CircuitUpdatedEventArgs>? ComponentChangedEvent;
-    public event EventHandler? ConnectorsChanged;
     public ICommand RotateCommand { get; }
     public ICommand FlipCommand { get; }
     public ICommand DeleteCommand { get; }
@@ -75,14 +74,12 @@ public partial class NodeViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(FlipScale));
         FlipConnectors();
-        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void NotifyRotateAngleChanged(int rotateAngle)
     {
         OnPropertyChanged(nameof(RotationAngle));
         RotateConnectors(rotateAngle);
-        ConnectorsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     protected virtual void SetConnectorOpacity(double opacity)

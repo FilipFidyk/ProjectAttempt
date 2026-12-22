@@ -52,6 +52,18 @@ public class Circuit
 
     public void DeleteComponent(Guid id)
     {
+        if (_components.TryGetValue(id, out var component))
+        {
+            var connections = _connections.Values
+                .Where(connection =>
+                    component.HasConnector(connection.Source) ||
+                    component.HasConnector(connection.Target))
+                .ToArray();
+
+            foreach (var connection in connections)
+                RemoveConnection(connection);
+        }
+
         _components.Remove(id);
 
         var deleteComponentParams = new DeleteComponentParams(id);
@@ -74,9 +86,28 @@ public class Circuit
         CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
-    public void RemoveConnection()
+    public void DeleteConnection(Guid connectorId)
     {
-        throw new NotImplementedException();
+        var connections = _connections.Values
+            .Where(connection =>
+                connection.Source == connectorId ||
+                connection.Target == connectorId)
+            .ToArray();
+
+        if (connections.Length == 0)
+            throw new InvalidOperationException("No connection exists for the specified connector.");
+
+        foreach (var connection in connections)
+            RemoveConnection(connection);
+    }
+
+    private void RemoveConnection(CircuitConnection connection)
+    {
+        _connections.Remove(connection.Id);
+
+        var deleteConnectionParams = new DeleteConnectionParams(connection.Id);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.DeleteConnection, deleteConnectionParams);
+        CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
     private static Point SnapToGridPoint(Point location) =>

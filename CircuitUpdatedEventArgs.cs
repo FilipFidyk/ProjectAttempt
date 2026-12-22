@@ -30,7 +30,7 @@ public enum ActionType
     MoveComponent,
     DeleteComponent,
     AddConnection,
-    RemoveConnection,
+    DeleteConnection,
 }
 
 public interface IActionParams { }
@@ -106,4 +106,14 @@ public class AddConnectionParams : IActionParams
 
     public Guid TargetId { get; }
 
+}
+
+public class DeleteConnectionParams : IActionParams
+{
+    public DeleteConnectionParams(Guid id)
+    {
+        Id = id;
+    }
+
+    public Guid Id { get; }
 }

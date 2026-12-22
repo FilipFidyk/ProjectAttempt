@@ -34,31 +34,6 @@ public class EditorViewModel : ViewModelBase
         _circuit.AddComponent(nodeDef, point);
     }
 
-    private void OnNodeConnectorsChanged(object? sender, EventArgs e)
-    {
-        if (sender is not NodeViewModel node)
-            throw new InvalidOperationException("The node whose connectors changed was not provided.");
-
-        var connectors = node.Connectors.ToHashSet();
-        var removedConnections = Connections
-            .Where(connection => connectors.Contains(connection.Source) ||
-                                 connectors.Contains(connection.Target))
-            .ToArray();
-
-        foreach (var connection in removedConnections)
-            Connections.Remove(connection);
-
-        var affectedConnectors = removedConnections
-            .SelectMany(connection => new[] { connection.Source, connection.Target })
-            .Distinct();
-
-        foreach (var connector in affectedConnectors)
-        {
-            connector.IsConnected = Connections.Any(connection =>
-                connection.Source == connector || connection.Target == connector);
-        }
-    }
-
     public void Connect(ConnectorViewModel source, ConnectorViewModel target)
     {
         if (source != target)
@@ -76,11 +51,7 @@ public class EditorViewModel : ViewModelBase
     private void Disconnect(ConnectorViewModel? connector)
     {
         if (connector is null) throw new InvalidOperationException(nameof(connector) + "shouldn't be null");
-
-        var connection = Connections.First(x => x.Source == connector || x.Target == connector);
-        connection.Source.IsConnected = false;  // This is not correct if there are multiple connections to the same connector
-        connection.Target.IsConnected = false;
-        Connections.Remove(connection);
+        _circuit.DeleteConnection(connector.Id);
     }
 
 
@@ -122,8 +93,6 @@ public class EditorViewModel : ViewModelBase
                     : new NodeViewModel(component);
 
                 nvm.ComponentChangedEvent += OnComponentChanged;
-                nvm.ConnectorsChanged += OnNodeConnectorsChanged;
-
                 Nodes.Add(nvm);
                 break;
             case ActionType.MoveComponent:
@@ -168,7 +137,16 @@ public class EditorViewModel : ViewModelBase
                     .SelectMany(node => node.Connectors)
                     .Single(connector => connector.Id == addConnectionParams!.TargetId);
 
-                Connections.Add(new ConnectionViewModel(sourceConnector, targetConnector));
+                Connections.Add(new ConnectionViewModel(addConnectionParams!.Id, sourceConnector, targetConnector));
+                break;
+            case ActionType.DeleteConnection:
+                var deleteConnectionParams = e.Parameters as DeleteConnectionParams;
+                var circConn = Connections.First(x => x.Id == deleteConnectionParams!.Id);
+                Connections.Remove(circConn);
+                circConn.Source.IsConnected = Connections.Any(connection =>
+                    connection.Source == circConn.Source || connection.Target == circConn.Source);
+                circConn.Target.IsConnected = Connections.Any(connection =>
+                    connection.Source == circConn.Target || connection.Target == circConn.Target);
                 break;
             default:
                 throw new NotSupportedException();

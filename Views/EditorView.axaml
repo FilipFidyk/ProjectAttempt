@@ -4,6 +4,8 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:nodify="https://miroiu.github.io/nodify"
+  xmlns:app="using:ProjectAttempt"
+  xmlns:controls="using:ProjectAttempt.Controls"
   xmlns:vm="using:ProjectAttempt.ViewModels"
   mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
   x:Class="ProjectAttempt.Views.EditorView"
@@ -42,6 +44,7 @@
 
   <Grid Background="{StaticResource NodifyEditor.BackgroundBrush}">
     <nodify:NodifyEditor x:Name="Editor"
+                         GridCellSize="{x:Static app:Constants.GridSize}"
                          Background="{StaticResource SmallGridLinesDrawingBrush}"
                          ItemsSource="{Binding Nodes}"
                          Connections="{Binding Connections}"
@@ -51,77 +54,81 @@
         <DataTemplate DataType="{x:Type vm:BinaryNodeViewModel}"
                       x:DataType="vm:BinaryNodeViewModel">
           <Canvas Width="80" Height="60"
-                  RenderTransformOrigin="40.5,30.5">
+                  RenderTransformOrigin="50%,50%">
             <Canvas.RenderTransform>
               <TransformGroup>
                 <ScaleTransform ScaleX="{Binding FlipScale}" />
                 <RotateTransform Angle="{Binding RotationAngle}" />
+                <TranslateTransform X="{Binding RotationOffsetX}"
+                                    Y="{Binding RotationOffsetY}" />
               </TransformGroup>
             </Canvas.RenderTransform>
 
             <ContentControl Canvas.Left="0"
                             ContentTemplate="{Binding DataTemplate}" />
 
-            <nodify:Connector DataContext="{Binding LeftConnector}"
-                              Canvas.Left="-8"
-                              Canvas.Top="12"
-                              Anchor="{Binding Anchor, Mode=OneWayToSource}"
-                              IsConnected="{Binding IsConnected}"
-                              Opacity="{Binding Opacity}"
-                              Width="16"
-                              Height="16" />
+            <controls:GraphSpaceConnector DataContext="{Binding LeftConnector}"
+                                          Canvas.Left="-8"
+                                          Canvas.Top="12"
+                                          Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                          IsConnected="{Binding IsConnected}"
+                                          Opacity="{Binding Opacity}"
+                                          Width="16"
+                                          Height="16" />
 
-            <nodify:Connector DataContext="{Binding SecondLeftConnnctor}"
-                              Canvas.Left="-8"
-                              Canvas.Top="32"
-                              Anchor="{Binding Anchor, Mode=OneWayToSource}"
-                              IsConnected="{Binding IsConnected}"
-                              Opacity="{Binding Opacity}"
-                              Width="16"
-                              Height="16" />
+            <controls:GraphSpaceConnector DataContext="{Binding SecondLeftConnnctor}"
+                                          Canvas.Left="-8"
+                                          Canvas.Top="32"
+                                          Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                          IsConnected="{Binding IsConnected}"
+                                          Opacity="{Binding Opacity}"
+                                          Width="16"
+                                          Height="16" />
 
-            <nodify:Connector DataContext="{Binding RightConnector}"
-                              Canvas.Left="72"
-                              Canvas.Top="22"
-                              Anchor="{Binding Anchor, Mode=OneWayToSource}"
-                              IsConnected="{Binding IsConnected}"
-                              Opacity="{Binding Opacity}"
-                              Width="16"
-                              Height="16" />
+            <controls:GraphSpaceConnector DataContext="{Binding RightConnector}"
+                                          Canvas.Left="72"
+                                          Canvas.Top="22"
+                                          Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                          IsConnected="{Binding IsConnected}"
+                                          Opacity="{Binding Opacity}"
+                                          Width="16"
+                                          Height="16" />
           </Canvas>
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:NodeViewModel}"
                       x:DataType="vm:NodeViewModel">
           <Canvas Width="80" Height="40"
-                  RenderTransformOrigin="40.5,20.5">
+                  RenderTransformOrigin="50%,50%">
             <Canvas.RenderTransform>
               <TransformGroup>
                 <ScaleTransform ScaleX="{Binding FlipScale}" />
                 <RotateTransform Angle="{Binding RotationAngle}" />
+                <TranslateTransform X="{Binding RotationOffsetX}"
+                                    Y="{Binding RotationOffsetY}" />
               </TransformGroup>
             </Canvas.RenderTransform>
 
             <ContentControl Canvas.Left="0"
                             ContentTemplate="{Binding DataTemplate}" />
 
-            <nodify:Connector DataContext="{Binding LeftConnector}"
-                              Canvas.Left="-8"
-                              Canvas.Top="12"
-                              Anchor="{Binding Anchor, Mode=OneWayToSource}"
-                              IsConnected="{Binding IsConnected}"
-                              Opacity="{Binding Opacity}"
-                              Width="16"
-                              Height="16" />
+            <controls:GraphSpaceConnector DataContext="{Binding LeftConnector}"
+                                          Canvas.Left="-8"
+                                          Canvas.Top="12"
+                                          Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                          IsConnected="{Binding IsConnected}"
+                                          Opacity="{Binding Opacity}"
+                                          Width="16"
+                                          Height="16" />
 
-            <nodify:Connector DataContext="{Binding RightConnector}"
-                              Canvas.Left="72"
-                              Canvas.Top="12"
-                              Anchor="{Binding Anchor, Mode=OneWayToSource}"
-                              IsConnected="{Binding IsConnected}"
-                              Opacity="{Binding Opacity}"
-                              Width="16"
-                              Height="16" />
+            <controls:GraphSpaceConnector DataContext="{Binding RightConnector}"
+                                          Canvas.Left="72"
+                                          Canvas.Top="12"
+                                          Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                          IsConnected="{Binding IsConnected}"
+                                          Opacity="{Binding Opacity}"
+                                          Width="16"
+                                          Height="16" />
           </Canvas>
         </DataTemplate>
       </nodify:NodifyEditor.DataTemplates>

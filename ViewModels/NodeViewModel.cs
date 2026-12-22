@@ -44,6 +44,10 @@ public partial class NodeViewModel : ViewModelBase
     }
     public double FlipScale => _component.FlipScale;
 
+    public virtual double RotationOffsetX => 0;
+
+    public virtual double RotationOffsetY => 0;
+
     public Guid Id => _component.Id;
 
     public int RotationAngle => _component.RotateAngle;
@@ -79,6 +83,8 @@ public partial class NodeViewModel : ViewModelBase
     public void NotifyRotateAngleChanged(int rotateAngle)
     {
         OnPropertyChanged(nameof(RotationAngle));
+        OnPropertyChanged(nameof(RotationOffsetX));
+        OnPropertyChanged(nameof(RotationOffsetY));
         RotateConnectors(rotateAngle);
     }
 

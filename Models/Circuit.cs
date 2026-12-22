@@ -7,8 +7,8 @@ namespace ProjectAttempt.Models;
 
 public class Circuit
 {
-    private readonly Dictionary<Guid, CircuitComponent> _components = new();
-    private readonly Dictionary<Guid, CircuitConnection> _connections = new();
+    private readonly Dictionary<Guid, CircuitComponent> _components = [];
+    private readonly Dictionary<Guid, CircuitConnection> _connections = [];
 
     public event EventHandler<CircuitUpdatedEventArgs>? CircuitUpdatedEvent;
 
@@ -34,7 +34,9 @@ public class Circuit
 
     public void FlipComponent(Guid id, double flipScale)
     {
-        _components[id].FlipScale = flipScale;
+        var component = _components[id];
+        RemoveConnections(component);
+        component.FlipScale = flipScale;
 
         // TODO : flipScale is not needed as we will just refresh the vm to read the component again 
         var flipComponentParams = new FlipComponentParams(id, flipScale);
@@ -43,7 +45,9 @@ public class Circuit
     }
     public void RotateComponent(Guid id, int rotateAngle)
     {
-        _components[id].RotateAngle = (_components[id].RotateAngle + rotateAngle + 360) % 360;
+        var component = _components[id];
+        RemoveConnections(component);
+        component.RotateAngle = (component.RotateAngle + rotateAngle + 360) % 360;
 
         var rotateComponentParams = new RotateComponentParams(id, rotateAngle);
         var eventArgs = new CircuitUpdatedEventArgs(ActionType.RotateComponent, rotateComponentParams);
@@ -53,16 +57,7 @@ public class Circuit
     public void DeleteComponent(Guid id)
     {
         if (_components.TryGetValue(id, out var component))
-        {
-            var connections = _connections.Values
-                .Where(connection =>
-                    component.HasConnector(connection.Source) ||
-                    component.HasConnector(connection.Target))
-                .ToArray();
-
-            foreach (var connection in connections)
-                RemoveConnection(connection);
-        }
+            RemoveConnections(component);
 
         _components.Remove(id);
 
@@ -101,6 +96,18 @@ public class Circuit
             RemoveConnection(connection);
     }
 
+    private void RemoveConnections(CircuitComponent component)
+    {
+        var connections = _connections.Values
+            .Where(connection =>
+                component.HasConnector(connection.Source) ||
+                component.HasConnector(connection.Target))
+            .ToArray();
+
+        foreach (var connection in connections)
+            RemoveConnection(connection);
+    }
+
     private void RemoveConnection(CircuitConnection connection)
     {
         _connections.Remove(connection.Id);
@@ -112,7 +119,7 @@ public class Circuit
 
     private static Point SnapToGridPoint(Point location) =>
         new(
-            Math.Round(location.X / Constants.GridSize) * Constants.GridSize,
-            Math.Round(location.Y / Constants.GridSize) * Constants.GridSize);
+            Math.Round(location.X / Constants.GridSize, MidpointRounding.AwayFromZero) * Constants.GridSize,
+            Math.Round(location.Y / Constants.GridSize, MidpointRounding.AwayFromZero) * Constants.GridSize);
 
 }

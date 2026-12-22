@@ -14,6 +14,10 @@ public class BinaryNodeViewModel : NodeViewModel
 
     public ConnectorViewModel SecondLeftConnnctor { get; }
 
+    public override double RotationOffsetX => RotationAngle % 180 == 0 ? 0 : -10;
+
+    public override double RotationOffsetY => RotationAngle % 180 == 0 ? 0 : 10;
+
     public override IEnumerable<ConnectorViewModel> Connectors
     {
         get

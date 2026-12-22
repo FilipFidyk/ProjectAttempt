@@ -90,3 +90,20 @@ public class DeleteComponentParams : IActionParams
 
     public Guid Id { get; }
 }
+
+public class AddConnectionParams : IActionParams
+{
+    public AddConnectionParams(Guid id, Guid sourceId, Guid targetId)
+    {
+        Id = id;
+        SourceId = sourceId;
+        TargetId = targetId;
+    }
+
+    public Guid Id { get; }
+
+    public Guid SourceId { get; }
+
+    public Guid TargetId { get; }
+
+}

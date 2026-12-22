@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Nodify;
@@ -6,10 +7,15 @@ namespace ProjectAttempt.ViewModels;
 
 public partial class ConnectorViewModel : ViewModelBase
 {
-    public ConnectorViewModel(ConnectorPosition position)
+
+    public ConnectorViewModel(Guid id, ConnectorPosition position)
     {
+        Id = id;
         connectorPosition = position;
     }
+
+    public Guid Id { get; }
+
     [ObservableProperty]
     private string title = string.Empty;
 

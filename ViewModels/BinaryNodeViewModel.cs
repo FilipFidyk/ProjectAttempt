@@ -9,7 +9,7 @@ public class BinaryNodeViewModel : NodeViewModel
 {
     public BinaryNodeViewModel(CircuitComponent component) : base(component)
     {
-        SecondLeftConnnctor = new(ConnectorPosition.Left);
+        SecondLeftConnnctor = new(_component.GetInputConnector(1), ConnectorPosition.Left);
     }
 
     public ConnectorViewModel SecondLeftConnnctor { get; }

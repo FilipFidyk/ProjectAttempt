@@ -7,6 +7,9 @@ namespace ProjectAttempt.Models;
 
 public class CircuitComponent
 {
+    private readonly List<Guid> _inputConnectors;
+    private readonly Guid _outputConnector;
+
     public CircuitComponent(
         IDataTemplate dataTemplate,
         Point location,
@@ -18,7 +21,10 @@ public class CircuitComponent
         InputCount = inputCount;
         FlipScale = 1;
         RotateAngle = 0;
-        Connectors = [];
+        _inputConnectors = [Guid.NewGuid()];
+        _outputConnector = Guid.NewGuid();
+
+        if (InputCount == 2) _inputConnectors.Add(Guid.NewGuid());
     }
 
     public CircuitComponent(NodeDefinition def, Point location)
@@ -29,13 +35,15 @@ public class CircuitComponent
         Location = location;
         FlipScale = 1;
         RotateAngle = 0;
-        Connectors = [];
+        _inputConnectors = [Guid.NewGuid()];
+        _outputConnector = Guid.NewGuid();
+
+        if (InputCount == 2) _inputConnectors.Add(Guid.NewGuid());
     }
 
     public Guid Id { get; }
 
     public int InputCount { get; }
-    public List<Guid> Connectors { get; }
 
     public IDataTemplate DataTemplate { get; }
 
@@ -44,4 +52,19 @@ public class CircuitComponent
     public double FlipScale { get; set; }
 
     public int RotateAngle { get; set; }
+
+    public Guid GetInputConnector(int index = 0)
+    {
+        if (index < 0 || index >= _inputConnectors.Count)
+            throw new ArgumentOutOfRangeException(nameof(index));
+
+        return _inputConnectors[index];
+    }
+
+    public Guid GetOutputConnector() => _outputConnector;
+
+    public bool HasConnector(Guid id) =>
+        _outputConnector == id ||
+        _inputConnectors[0] == id ||
+        (InputCount == 2 && _inputConnectors[1] == id);
 }

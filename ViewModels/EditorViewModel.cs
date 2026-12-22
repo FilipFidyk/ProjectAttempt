@@ -69,7 +69,7 @@ public class EditorViewModel : ViewModelBase
                 (source, target) = (target, source);
             }
 
-            Connections.Add(new ConnectionViewModel(source, target));
+            _circuit.AddConnection(source.Id, target.Id);
         }
     }
 
@@ -158,6 +158,17 @@ public class EditorViewModel : ViewModelBase
                     connector.IsConnected = false;
 
                 Nodes.Remove(node);
+                break;
+            case ActionType.AddConnection:
+                var addConnectionParams = e.Parameters as AddConnectionParams;
+                var sourceConnector = Nodes
+                    .SelectMany(node => node.Connectors)
+                    .Single(connector => connector.Id == addConnectionParams!.SourceId);
+                var targetConnector = Nodes
+                    .SelectMany(node => node.Connectors)
+                    .Single(connector => connector.Id == addConnectionParams!.TargetId);
+
+                Connections.Add(new ConnectionViewModel(sourceConnector, targetConnector));
                 break;
             default:
                 throw new NotSupportedException();

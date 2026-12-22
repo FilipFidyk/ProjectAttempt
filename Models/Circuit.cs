@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 
 namespace ProjectAttempt.Models;
@@ -58,9 +59,19 @@ public class Circuit
         CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
-    public void AddConnection()
+    public void AddConnection(Guid sourceId, Guid targetId)
     {
-        throw new NotImplementedException();
+        if (sourceId == targetId) return;
+
+        if (!_components.Any(x => x.Value.HasConnector(sourceId)) || !_components.Any(x => x.Value.HasConnector(targetId)))
+            throw new InvalidOperationException("attempting to add a connection without present connector");
+
+        var circuitConn = new CircuitConnection(sourceId, targetId);
+        _connections.Add(circuitConn.Id, circuitConn);
+
+        var addConnectionParams = new AddConnectionParams(circuitConn.Id, circuitConn.Source, circuitConn.Target);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.AddConnection, addConnectionParams);
+        CircuitUpdatedEvent?.Invoke(this, eventArgs);
     }
 
     public void RemoveConnection()

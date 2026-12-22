@@ -13,29 +13,15 @@ namespace ProjectAttempt.ViewModels;
 
 public partial class NodeViewModel : ViewModelBase
 {
-    private CircuitComponent _component;
-    private int _rotationAngle;
-
-
-    // public NodeViewModel(NodeDefinition nodeDef)
-    // {
-    //     
-
-    //     LeftConnector = new(ConnectorPosition.Left);
-    //     RightConnector = new(ConnectorPosition.Right);
-    //     DataTemplate = nodeDef.PreviewTemplate;
-    //     RotateCommand = new RelayCommand<object?>(Rotate, CanRotate);
-    //     FlipCommand = new RelayCommand(Flip);
-    //     DeleteCommand = new RelayCommand(Delete);
-    // }
+    protected CircuitComponent _component;
 
     public NodeViewModel(CircuitComponent component)
     {
         _component = component;
 
         DataTemplate = component.DataTemplate;
-        LeftConnector = new(ConnectorPosition.Left);
-        RightConnector = new(ConnectorPosition.Right);
+        LeftConnector = new(_component.GetInputConnector(0), ConnectorPosition.Left);
+        RightConnector = new(_component.GetOutputConnector(), ConnectorPosition.Right);
         RotateCommand = new RelayCommand<object?>(Rotate);
         FlipCommand = new RelayCommand(Flip);
         DeleteCommand = new RelayCommand(Delete);
@@ -162,6 +148,20 @@ public partial class NodeViewModel : ViewModelBase
         ComponentChangedEvent?.Invoke(this, eventArgs);
     }
 
+    private void Delete()
+    {
+        var deleteComponentParams = new DeleteComponentParams(_component.Id);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.DeleteComponent, deleteComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
+    }
+
+    private void Flip()
+    {
+        var flipComponentParams = new FlipComponentParams(_component.Id, -_component.FlipScale);
+        var eventArgs = new CircuitUpdatedEventArgs(ActionType.FlipComponent, flipComponentParams);
+        ComponentChangedEvent?.Invoke(this, eventArgs);
+    }
+
     private static bool TryGetRotation(object? parameter, out int degrees)
     {
         if (parameter is int value && value is 90 or -90)
@@ -180,20 +180,5 @@ public partial class NodeViewModel : ViewModelBase
 
         degrees = 0;
         return false;
-    }
-
-
-    private void Delete()
-    {
-        var deleteComponentParams = new DeleteComponentParams(_component.Id);
-        var eventArgs = new CircuitUpdatedEventArgs(ActionType.DeleteComponent, deleteComponentParams);
-        ComponentChangedEvent?.Invoke(this, eventArgs);
-    }
-
-    private void Flip()
-    {
-        var flipComponentParams = new FlipComponentParams(_component.Id, -_component.FlipScale);
-        var eventArgs = new CircuitUpdatedEventArgs(ActionType.FlipComponent, flipComponentParams);
-        ComponentChangedEvent?.Invoke(this, eventArgs);
     }
 }
